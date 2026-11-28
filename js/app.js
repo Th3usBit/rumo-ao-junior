@@ -4,6 +4,8 @@
 // indicadores de cronômetro e os botões de backup.
 // =========================================================
 
+import { emDemo, entrarDemo, sairDemo } from './core/estado.js';
+import { estadoDemo } from './core/demo.js';
 import { carregarEstado, obterEstado, atualizar, assinar, sincronizarEntreAbas, quandoFalharSalvar, armazenamentoOk } from './core/estado.js';
 import { carregarDados } from './core/dados.js';
 import { exportarBackup, escolherArquivoBackup } from './core/backup.js';
@@ -61,6 +63,40 @@ function faixaErrosDados() {
   </div>`;
 }
 
+// ---------- Modo demonstração ----------
+
+function faixaDemo() {
+  return html`<div class="faixa faixa-aviso faixa-demo" role="status">
+    ${icone('lampada')}
+    <div class="pilha-p"><strong>Você está vendo dados de exemplo.</strong>
+      <span>É como o app fica na semana 4 do plano. Nada do que você fizer aqui é salvo.</span></div>
+    <button class="btn" type="button" data-acao="sair-demo">Sair da demonstração</button>
+  </div>`;
+}
+
+function ativarDemo() {
+  entrarDemo(estadoDemo(contexto.dados));
+  const url = new URL(location.href);
+  url.searchParams.set('demo', '');
+  history.replaceState(null, '', url.toString().replace('demo=', 'demo'));
+  recarregarPagina();
+}
+
+function desativarDemo() {
+  sairDemo();
+  const url = new URL(location.href);
+  url.searchParams.delete('demo');
+  history.replaceState(null, '', url.toString());
+  recarregarPagina();
+}
+
+document.addEventListener('click', (e) => {
+  const alvo = e.target.closest?.('[data-acao="ver-demo"], [data-acao="sair-demo"]');
+  if (!alvo) return;
+  if (alvo.dataset.acao === 'ver-demo') ativarDemo();
+  else desativarDemo();
+});
+
 function navegar() {
   const { rota, params } = lerRota();
   const pagina = PAGINAS.find((p) => p.rota === rota);
@@ -86,6 +122,7 @@ function navegar() {
   principal.innerHTML = '';
   const container = document.createElement('div');
   container.className = 'pagina';
+  if (emDemo()) principal.insertAdjacentHTML('afterbegin', `<div class="area-demo">${faixaDemo()}</div>`);
   principal.appendChild(container);
 
   try {
@@ -302,6 +339,8 @@ async function iniciar() {
     recarregarPagina();
   });
   window.addEventListener('rumo:recarregar', recarregarPagina);
+  // ?demo no endereço abre direto com dados de exemplo (link para quem quer ver o app funcionando)
+  if (new URLSearchParams(location.search).has('demo')) entrarDemo(estadoDemo(dados));
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema);
 
   assinarTimers(atualizarIndicadores);

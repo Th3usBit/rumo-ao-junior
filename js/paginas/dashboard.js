@@ -41,6 +41,7 @@ function blocoInicioPlano(hoje) {
           ${segunda !== hoje ? html`<button class="btn" type="button" data-acao="inicio-segunda" data-data="${segunda}">Começar na segunda (${dataCurta(segunda)})</button>` : ''}
         </div>
       </form>
+      <div class="linha"><span class="texto-2">Quer ver antes como o app fica com o plano em andamento?</span> <button class="btn" type="button" data-acao="ver-demo">Ver com dados de exemplo</button></div>
       <div class="faixa faixa-info">${icone('lampada')}<div><strong>Primeiro passo de verdade:</strong> pergunte ao RH ou ao seu gestor como será a prova (prática ou teórica? qual stack? quanto tempo? pode consultar?). Ajuste o foco das trilhas com essa informação.</div></div>
     </div>
   </section>`;

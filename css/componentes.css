@@ -704,6 +704,11 @@ table.tabela {
 
 .faixa-aviso > svg { color: var(--warning-text); }
 
+/* Faixa do modo demonstração (dados de exemplo, nada é salvo) */
+.faixa-demo { flex-wrap: wrap; align-items: center; }
+.faixa-demo > .btn { margin-left: auto; }
+.area-demo { max-width: var(--largura-conteudo); margin: 0 auto var(--esp-5); }
+
 .faixa-erro {
   border-color: color-mix(in srgb, var(--critical) 60%, var(--border));
   background: var(--critical-soft);

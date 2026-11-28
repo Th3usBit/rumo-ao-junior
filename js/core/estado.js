@@ -109,6 +109,7 @@ export function quandoFalharSalvar(fn) {
 }
 
 function salvar() {
+  if (modoDemo) return; // dados de exemplo nunca vão para o localStorage
   try {
     localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado));
     armazenamentoDisponivel = true;
@@ -117,6 +118,43 @@ function salvar() {
     console.error('Falha ao salvar o progresso:', erro);
     aoFalharSalvar?.(erro);
   }
+}
+
+// ---------- Modo demonstração ----------
+// Mostra o app com um progresso de exemplo (demo.js) só na memória.
+// O progresso real no localStorage não é lido nem alterado.
+
+let modoDemo = false;
+
+export function emDemo() {
+  return modoDemo;
+}
+
+function avisar(motivo) {
+  ouvintes.forEach((fn) => {
+    try {
+      fn(estado, motivo);
+    } catch (erro) {
+      console.error(erro);
+    }
+  });
+}
+
+/** Entra no modo demonstração com o estado de exemplo (o tema atual é mantido). */
+export function entrarDemo(parcial) {
+  const tema = estado.config.tema;
+  modoDemo = true;
+  estado = mesclar(estadoInicial(), parcial);
+  estado.config.tema = tema;
+  avisar('importacao');
+}
+
+/** Sai do modo demonstração e volta ao progresso real salvo neste navegador. */
+export function sairDemo() {
+  if (!modoDemo) return;
+  modoDemo = false;
+  carregarEstado();
+  avisar('importacao');
 }
 
 /** Estado atual (somente leitura — para alterar, use atualizar()). */
@@ -155,7 +193,7 @@ export function assinar(fn) {
 /** Recarrega quando outra aba altera o progresso. */
 export function sincronizarEntreAbas(aoMudar) {
   window.addEventListener('storage', (e) => {
-    if (e.key !== CHAVE_ARMAZENAMENTO || e.newValue === null) return;
+    if (modoDemo || e.key !== CHAVE_ARMAZENAMENTO || e.newValue === null) return;
     try {
       estado = mesclar(estadoInicial(), migrar(JSON.parse(e.newValue)));
       ouvintes.forEach((fn) => fn(estado, 'externo'));
@@ -196,6 +234,7 @@ export function validarBackup(obj) {
 
 /** Substitui todo o progresso pelo backup (já validado). */
 export function restaurarBackup(novoEstado) {
+  modoDemo = false; // importar é um ato real: sai da demonstração e grava
   atualizar((s) => {
     Object.keys(s).forEach((k) => delete s[k]);
     Object.assign(s, novoEstado);
@@ -204,6 +243,10 @@ export function restaurarBackup(novoEstado) {
 
 /** Apaga todo o progresso. */
 export function apagarTudo() {
+  if (modoDemo) {
+    sairDemo(); // na demonstração, "apagar" só descarta o exemplo; o progresso real fica intacto
+    return;
+  }
   const tema = estado.config.tema;
   atualizar((s) => {
     Object.keys(s).forEach((k) => delete s[k]);
